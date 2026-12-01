@@ -4,7 +4,12 @@ from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-key-before-deployment")
+SECRET_KEY = os.environ.get("SECRET_KEY")
+
+if not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY environment variable must be set")
+
+app.secret_key = SECRET_KEY
 DATABASE = os.environ.get("DATABASE_PATH", os.path.join(os.path.dirname(__file__), "busgo.db"))
 
 BUS_CATALOG = [
@@ -150,9 +155,26 @@ def lookup_booking(booking_ref):
     booking["seats"] = booking["seats"].split(",")
     return jsonify({"booking": booking})
 
+
 @app.get("/health")
 def health():
-    return jsonify({"status": "healthy", "service": "BusGo API"})
+    try:
+        with db() as conn:
+            conn.execute("SELECT 1").fetchone()
+
+        return jsonify({
+            "status": "healthy",
+            "service": "BusGo API",
+            "database": "connected"
+        }), 200
+
+    except sqlite3.Error:
+        return jsonify({
+            "status": "unhealthy",
+            "service": "BusGo API",
+            "database": "disconnected"
+        }), 503
+
 
 init_db()
 
