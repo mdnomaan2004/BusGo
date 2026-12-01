@@ -1,4 +1,3 @@
-
 services:
   busgo:
     build: .
@@ -7,6 +6,8 @@ services:
       - "5001:5000"
     environment:
       SECRET_KEY: ${SECRET_KEY}
+      ADMIN_USERNAME: ${ADMIN_USERNAME}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH}
       DATABASE_PATH: "/app/data/busgo.db"
     volumes:
       - busgo_data:/app/data

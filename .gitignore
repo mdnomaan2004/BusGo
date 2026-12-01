@@ -7,3 +7,6 @@ busgo.db
 .DS_Store
 
 busgo_backup.db
+
+# Local backups
+backups/

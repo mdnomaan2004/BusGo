@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Login | BusGo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/admin.css') }}"
+    />
+  </head>
+  <body class="admin-auth-body">
+    <main class="login-wrapper">
+      <section class="login-brand-panel">
+        <a href="/" class="admin-brand">
+          <span class="brand-mark">B</span>
+          <span>Bus<span>Go</span></span>
+        </a>
+
+        <div class="brand-message">
+          <span class="eyebrow">ADMINISTRATION PORTAL</span>
+          <h1>Manage every journey with confidence.</h1>
+          <p>
+            Monitor bookings, manage passengers and keep your bus operations
+            running smoothly.
+          </p>
+        </div>
+
+        <div class="login-footer">Secure administration portal · BusGo</div>
+      </section>
+
+      <section class="login-form-panel">
+        <div class="login-card">
+          <div class="login-icon">↗</div>
+
+          <span class="section-kicker">WELCOME BACK</span>
+          <h2>Admin Login</h2>
+          <p class="login-description">
+            Enter your administrator credentials to continue.
+          </p>
+
+          {% with messages = get_flashed_messages(with_categories=true) %} {% if
+          messages %} {% for category, message in messages %}
+          <div class="alert alert-{{ category }}" role="alert">
+            {{ message }}
+          </div>
+          {% endfor %} {% endif %} {% endwith %}
+
+          <form method="POST" action="{{ url_for('admin_login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="form-group">
+              <label for="username">ADMIN ID</label>
+              <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="Enter admin ID"
+                autocomplete="username"
+                required
+                autofocus
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="password">PASSWORD</label>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              />
+            </div>
+
+            <button type="submit" class="admin-button">
+              Sign In <span>→</span>
+            </button>
+          </form>
+
+          <a href="/" class="back-home">← Back to BusGo website</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

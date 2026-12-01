@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard | BusGo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/admin.css') }}"
+    />
+  </head>
+  <body class="dashboard-body">
+    <div class="admin-layout">
+      <aside class="sidebar">
+        <a href="/" class="admin-brand">
+          <span class="brand-mark">B</span>
+          <span>Bus<span>Go</span></span>
+        </a>
+
+        <div class="sidebar-label">MANAGEMENT</div>
+
+        <nav class="sidebar-nav">
+          <a href="{{ url_for('admin_dashboard') }}" class="nav-item active">
+            <span>â–¦</span> Dashboard
+          </a>
+          <a href="#bookings" class="nav-item"> <span>â–¤</span> Bookings </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="admin-profile">
+            <div class="profile-avatar">A</div>
+            <div>
+              <strong>Administrator</strong>
+              <small>BusGo Admin</small>
+            </div>
+          </div>
+
+          <form method="POST" action="{{ url_for('admin_logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" class="logout-button">â†ª Sign Out</button>
+          </form>
+        </div>
+      </aside>
+
+      <main class="dashboard-main">
+        <header class="dashboard-header">
+          <div>
+            <span class="section-kicker">OVERVIEW</span>
+            <h1>Dashboard</h1>
+            <p>Welcome back! Here's what's happening with BusGo.</p>
+          </div>
+          <a href="/" class="view-site-button" target="_blank"
+            >View Website â†—</a
+          >
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %} {% if
+        messages %} {% for category, message in messages %}
+        <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+        {% endfor %} {% endif %} {% endwith %}
+
+        <section class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-top">
+              <span>Total Bookings</span>
+              <span class="stat-icon blue">â–¤</span>
+            </div>
+            <h2>{{ stats.total }}</h2>
+            <small>All recorded bookings</small>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span>Confirmed</span>
+              <span class="stat-icon green">âœ“</span>
+            </div>
+            <h2>{{ stats.confirmed }}</h2>
+            <small>Active confirmed bookings</small>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span>Cancelled</span>
+              <span class="stat-icon red">Ã—</span>
+            </div>
+            <h2>{{ stats.cancelled }}</h2>
+            <small>Cancelled bookings</small>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span>Confirmed Revenue</span>
+              <span class="stat-icon purple">&#8377;</span>
+            </div>
+            <h2>&#8377;{{ "{:,.0f}".format(stats.revenue) }}</h2>
+            <small>Value of confirmed bookings</small>
+          </article>
+        </section>
+
+        <section class="booking-panel" id="bookings">
+          <div class="panel-heading">
+            <div>
+              <span class="section-kicker">BOOKING MANAGEMENT</span>
+              <h2>All Bookings</h2>
+              <p>Search and manage passenger reservations.</p>
+            </div>
+            <span class="booking-count">{{ bookings|length }} Results</span>
+          </div>
+
+          <form
+            method="GET"
+            action="{{ url_for('admin_dashboard') }}"
+            class="booking-search"
+          >
+            <input
+              type="search"
+              name="q"
+              value="{{ search_query }}"
+              placeholder="Search booking reference, passenger or email..."
+            />
+            <button type="submit" class="admin-button">Search</button>
+            {% if search_query %}
+            <a href="{{ url_for('admin_dashboard') }}" class="clear-search"
+              >Clear</a
+            >
+            {% endif %}
+          </form>
+
+          <div class="table-wrapper">
+            <table class="booking-table">
+              <thead>
+                <tr>
+                  <th>BOOKING REF</th>
+                  <th>PASSENGER</th>
+                  <th>JOURNEY</th>
+                  <th>DATE</th>
+                  <th>SEATS</th>
+                  <th>AMOUNT</th>
+                  <th>STATUS</th>
+                  <th>ACTION</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {% for booking in bookings %}
+                <tr>
+                  <td>
+                    <strong class="booking-reference"
+                      >{{ booking.booking_ref }}</strong
+                    >
+                  </td>
+                  <td>
+                    <strong>{{ booking.passenger_name }}</strong>
+                    <small class="table-subtext">{{ booking.email }}</small>
+                    <small class="table-subtext">{{ booking.phone }}</small>
+                  </td>
+                  <td>
+                    <strong
+                      >{{ booking.origin }} â†’ {{ booking.destination }}</strong
+                    >
+                    <small class="table-subtext">{{ booking.operator }}</small>
+                    <small class="table-subtext"
+                      >{{ booking.departure }} â€“ {{ booking.arrival }}</small
+                    >
+                  </td>
+                  <td>{{ booking.journey_date }}</td>
+                  <td>{{ booking.seats }}</td>
+                  <td>
+                    <strong>&#8377;{{ "{:,.0f}".format(booking.total) }}</strong>
+                  </td>
+                  <td>
+                    <span class="status-badge {{ booking.status|lower }}">
+                      {{ booking.status }}
+                    </span>
+                  </td>
+                  <td>
+                    {% if booking.status == 'CONFIRMED' %}
+                    <form
+                      method="POST"
+                      action="{{ url_for('admin_cancel_booking', booking_ref=booking.booking_ref) }}"
+                      onsubmit="return confirm('Are you sure you want to cancel booking {{ booking.booking_ref }}?');"
+                    >
+                      <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                      />
+                      <button type="submit" class="cancel-button" data-booking-ref="{{ booking.booking_ref }}">
+                        Cancel
+                      </button>
+                    </form>
+                    {% else %}
+                    <span class="action-muted">No action</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% else %}
+                <tr>
+                  <td colspan="8" class="empty-table">
+                    <strong>No bookings found</strong>
+                    <p>Try another search term.</p>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer class="dashboard-footer">
+          <span>Â© {{ current_year }} BusGo Administration</span>
+          <span>Secure Management Portal</span>
+        </footer>
+      </main>
+    </div>
+    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+  </body>
+</html>
+
+
+
